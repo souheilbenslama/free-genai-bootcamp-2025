@@ -1,6 +1,9 @@
 import os
 from dotenv import load_dotenv
-from mistralai import Mistral
+try:
+    from mistralai import Mistral  # mistralai 1.x
+except ImportError:
+    from mistralai.client import Mistral  # mistralai >= 2
 
 load_dotenv()
 api_key = os.environ["MISTRAL_API_KEY"]

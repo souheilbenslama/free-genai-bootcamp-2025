@@ -16,12 +16,13 @@ The goal was not one polished product but to try every layer of a GenAI system: 
 | [`lang-portal/backend-go/`](lang-portal/backend-go/) | REST backend for the learning portal: words, groups, study sessions, dashboard stats. Written spec-first, then implemented with an AI coding agent and covered by tests | Go, Gin, SQLite, Mage, Ginkgo/Gomega | 🟡 Core endpoints done, part of the spec still open |
 | [`lang-portal/frontend-technical-specs.md`](lang-portal/frontend-technical-specs.md) | Technical spec of the portal frontend | — | 📝 Spec only |
 | [`opea-comps/`](opea-comps/) | Self-hosted LLM with Ollama in Docker, and an OPEA "mega-service" that orchestrates an embedding service and an LLM service behind an OpenAI-style chat endpoint | Docker, Ollama, OPEA, FastAPI | 🟡 Prototype |
-| [`language-learning-assistant/`](language-learning-assistant/) | Streamlit assistant built in stages: (1) chat with an LLM tutor, (2) YouTube lesson transcript download + stats, (3) structured dialogue extraction, (4) RAG over lessons, (5) interactive practice | Python, Streamlit, Mistral API, ChromaDB | 🟡 Stages 1–2 working; retrieval module (`backend/rag.py`) ready but not yet wired into the UI; stages 3 and 5 not built |
+| [`language-learning-assistant/`](language-learning-assistant/) | Streamlit assistant built in stages, each feeding the next: (1) chat with an LLM tutor, (2) download and save YouTube lesson transcripts, (3) extract dialogues, vocabulary and grammar as validated JSON, (4) RAG over saved lessons with sources, (5) quizzes and LLM-generated exercises with feedback and score | Python, Streamlit, Mistral API (JSON mode), ChromaDB, pytest | ✅ All 5 stages working, 23 unit tests (LLM mocked); audio exercises not built |
 
 ## How I worked
 
 - **Spec first, then code.** For the Go backend I wrote the technical spec and API contracts before any code, then implemented it with an AI coding agent (Windsurf) and reviewed every change.
 - **Tests as the guardrail for AI-written code.** Ginkgo/Gomega unit tests on handlers and routes, end-to-end API tests, and a coverage report (`lang-portal/backend-go/coverage.html`).
+- **Never trust raw LLM output.** Structured extraction and exercises use JSON mode, then every answer is validated (schema, 4 distinct options, valid answer index) and retried or rejected before it reaches the learner. The vocabulary quiz is built without an LLM call, so it is instant and always correct.
 - **Model-agnostic.** The same use cases were tried on hosted models (Gemini, Mistral, DeepSeek, Meta AI) and on a self-hosted model (Ollama), to compare quality, latency and cost trade-offs.
 
 ## What I would do differently
@@ -31,8 +32,7 @@ The goal was not one polished product but to try every layer of a GenAI system: 
 
 ## Next steps
 
-- Wire the RAG stage into the Streamlit UI: index saved transcripts with `backend/rag.py`, retrieve, and answer with sources.
-- Add structured dialogue extraction from transcripts.
+- Listening exercises: text-to-speech for the extracted dialogues.
 - Finish the remaining backend endpoints from the spec (study activities, study-session history, reset).
 - Add an evaluation script and LLM call tracing.
 
@@ -42,5 +42,5 @@ Each folder has its own instructions:
 
 - Go backend: [`lang-portal/backend-go/README.md`](lang-portal/backend-go/README.md) (`mage install && mage db:init && mage dev:run`)
 - Vocab app: [`genai-architecting/vocab-sentence-instructor/app/README.md`](genai-architecting/vocab-sentence-instructor/app/README.md) (needs `REACT_APP_GEMINI_API_KEY`)
-- Streamlit assistant: `pip install -r language-learning-assistant/requirements.txt`, set `MISTRAL_API_KEY`, then `streamlit run language-learning-assistant/frontend/main.py`; index and query transcripts with `python language-learning-assistant/backend/rag.py "your question"`
+- Streamlit assistant: `pip install -r language-learning-assistant/requirements.txt`, set `MISTRAL_API_KEY` (environment or `.env`), then `streamlit run language-learning-assistant/frontend/main.py`. Tests: `pytest language-learning-assistant/tests` (no API key needed). CLIs: `python language-learning-assistant/backend/get_transcript.py`, `python language-learning-assistant/backend/structured_data.py <video_id>`, `python language-learning-assistant/backend/rag.py "your question"`
 - Ollama: `docker compose up` in `opea-comps/ollama/`

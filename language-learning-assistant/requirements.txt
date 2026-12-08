@@ -3,3 +3,4 @@ streamlit
 mistralai
 python-dotenv
 youtube-transcript-api
+pytest

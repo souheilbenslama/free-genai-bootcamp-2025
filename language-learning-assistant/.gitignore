@@ -173,3 +173,4 @@ cython_debug/
 # local data
 transcripts/
 chroma_db/
+structured/

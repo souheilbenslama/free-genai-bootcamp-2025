@@ -1,17 +1,22 @@
 """Retrieval over saved lesson transcripts with ChromaDB.
 
-Transcripts saved by get_transcript.py (./transcripts/<video_id>.txt) are split
+Transcripts saved by get_transcript.py (transcripts/<video_id>.txt) are split
 into chunks, embedded with ChromaDB's default embedding function and stored in
 a local collection. `retrieve()` returns the most relevant chunks for a
 question, ready to be passed to the LLM as context.
 """
 import os
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 import chromadb
 
-DEFAULT_TRANSCRIPTS_DIR = "./transcripts"
-DEFAULT_DB_DIR = "./chroma_db"
+try:
+    from backend.config import CHROMA_DIR, TRANSCRIPTS_DIR
+except ImportError:  # run as a script from backend/
+    from config import CHROMA_DIR, TRANSCRIPTS_DIR
+
+DEFAULT_TRANSCRIPTS_DIR = TRANSCRIPTS_DIR
+DEFAULT_DB_DIR = CHROMA_DIR
 COLLECTION_NAME = "german_lessons"
 
 
@@ -64,6 +69,17 @@ class TranscriptRAG:
             {"text": doc, "source": meta.get("source"), "distance": dist}
             for doc, meta, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0])
         ]
+
+    def answer(self, chat, question: str, n_results: int = 3) -> Tuple[Optional[str], List[Dict]]:
+        """Retrieve lesson excerpts and let the LLM answer from them.
+
+        `chat` is a backend.chat.MistralChat. Returns (answer, retrieved chunks);
+        the answer is None when nothing is indexed or the LLM call failed.
+        """
+        hits = self.retrieve(question, n_results)
+        if not hits:
+            return None, []
+        return chat.generate_text(build_prompt(question, hits), temperature=0.3), hits
 
 
 def build_prompt(question: str, contexts: List[Dict]) -> str:
