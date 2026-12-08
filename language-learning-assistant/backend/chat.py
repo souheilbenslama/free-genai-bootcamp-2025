@@ -1,4 +1,3 @@
-import boto3
 import streamlit as st
 from typing import Optional, Dict, Any
 from dotenv import load_dotenv
@@ -12,12 +11,12 @@ model = "mistral-large-latest"
 
 class MistralChat:
     def __init__(self, model_id: str = model, api_key: str = api_key):
-        """Initialize Bedrock chat client"""
+        """Initialize the Mistral chat client"""
         self.mistral_client = Mistral(api_key=api_key)
         self.model_id = model_id
 
-    def generate_response(self, message: str, inference_config: Optional[Dict[str, Any]] = None) -> Optional[str]:
-        """Generate a response using Amazon Bedrock"""
+    def generate_response(self, message: str, inference_config: Optional[Dict[str, Any]] = None) -> Optional[Any]:
+        """Generate a response with the Mistral chat completion API"""
         if inference_config is None:
             inference_config = {"temperature": 0.7}
 

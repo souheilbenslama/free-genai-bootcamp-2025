@@ -4,12 +4,10 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import streamlit as st
 from typing import Dict
-import json
-from collections import Counter
-import re
 
 
 from backend.chat import MistralChat
+from backend.get_transcript import YouTubeTranscriptDownloader
 
 
 # Page config
@@ -34,7 +32,7 @@ def render_header():
     This tool demonstrates:
     - Base LLM Capabilities
     - RAG (Retrieval Augmented Generation)
-    - Amazon Bedrock Integration
+    - Mistral AI Integration
     - Agent-based Learning Systems
     """)
 
@@ -80,7 +78,7 @@ def render_sidebar():
             
             "4. RAG Implementation": """
             **Current Focus:**
-            - Bedrock embeddings
+            - Embeddings (ChromaDB)
             - Vector storage
             - Context retrieval
             """,
@@ -171,14 +169,8 @@ def count_characters(text):
     if not text:
         return 0, 0
         
-    def is_german(char):
-        return any([
-            '\u00C0' <= char <= '\u00D6',  # Umlauts
-            '\u00E0' <= char <= '\u00F6',  # Umlauts
-            '\u00DF',  # Eszett
-        ])
-    
-    de_chars = sum(1 for char in text if is_german(char))
+    german_letters = set("äöüÄÖÜß")
+    de_chars = sum(1 for char in text if char in german_letters)
     return de_chars, len(text)
 
 def render_transcript_stage():

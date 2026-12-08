@@ -1,5 +1,5 @@
 chromadb
 streamlit
-boto3
 mistralai
-dotenv
+python-dotenv
+youtube-transcript-api

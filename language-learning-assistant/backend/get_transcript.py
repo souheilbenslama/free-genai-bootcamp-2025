@@ -1,9 +1,11 @@
+import os
+
 from youtube_transcript_api import YouTubeTranscriptApi
 from typing import Optional, List, Dict
 
 
 class YouTubeTranscriptDownloader:
-    def __init__(self, languages: List[str] = ["ja", "en"]):
+    def __init__(self, languages: List[str] = ["de", "en"]):
         self.languages = languages
 
     def extract_video_id(self, url: str) -> Optional[str]:
@@ -43,6 +45,11 @@ class YouTubeTranscriptDownloader:
         print(f"Downloading transcript for video ID: {video_id}")
         
         try:
+            api = YouTubeTranscriptApi()
+            if hasattr(api, "fetch"):
+                # youtube-transcript-api >= 1.0
+                return api.fetch(video_id, languages=self.languages).to_raw_data()
+            # older versions
             return YouTubeTranscriptApi.get_transcript(video_id, languages=self.languages)
         except Exception as e:
             print(f"An error occurred: {str(e)}")
@@ -59,6 +66,7 @@ class YouTubeTranscriptDownloader:
         Returns:
             bool: True if successful, False otherwise
         """
+        os.makedirs("./transcripts", exist_ok=True)
         filename = f"./transcripts/{filename}.txt"
         
         try:

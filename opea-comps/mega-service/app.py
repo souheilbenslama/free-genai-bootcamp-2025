@@ -1,4 +1,3 @@
-from attr import has
 from comps.cores.mega.constants import ServiceType, ServiceRoleType
 from comps.cores.proto.api_protocol import (
     ChatCompletionRequest,
@@ -20,8 +19,7 @@ LLM_SERVICE_PORT = os.getenv("LLM_SERVICE_PORT", 9000)
 
 
 class ExampleService:
-    def __init__(self, host="0.0.0.0", port=8000):  # Change port to 6000
-        print("hello")
+    def __init__(self, host="0.0.0.0", port=8000):
         self.host = host
         self.port = port
         self.endpoint = "/v1/examples"  # Add endpoint attribute
